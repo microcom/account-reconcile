@@ -9,7 +9,6 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import Command, _, api, fields, models, tools
 from odoo.exceptions import UserError
-from odoo.fields import first
 from odoo.tools import LazyTranslate, float_compare, float_is_zero, groupby
 
 _lt = LazyTranslate(__name__, default_lang="en_US")
@@ -43,7 +42,7 @@ class AccountBankStatementLine(models.Model):
         store=False,
         default=False,
         prefetch=False,
-        domain=[("deprecated", "=", False)],
+        domain=[],
     )
     manual_partner_id = fields.Many2one(
         "res.partner",
@@ -96,7 +95,7 @@ class AccountBankStatementLine(models.Model):
         default=False,
         prefetch=False,
         domain="""
-        [('rule_type', '=', 'writeoff_button'),
+        [('trigger', '=', 'manual'),
         '|',
         ('match_journal_ids', '=', False), ('match_journal_ids', '=', journal_id)]
         """,
@@ -663,11 +662,7 @@ class AccountBankStatementLine(models.Model):
                 self.env["account.reconcile.model"]
                 .search(
                     [
-                        (
-                            "rule_type",
-                            "in",
-                            ["invoice_matching", "writeoff_suggestion"],
-                        ),
+                        ("can_be_proposed", "=", True),
                         ("company_id", "=", self.company_id.id),
                     ]
                 )
@@ -987,13 +982,9 @@ class AccountBankStatementLine(models.Model):
         for journal, ilines in lines_by_journal:
             models = self.env["account.reconcile.model"].search(
                 [
-                    (
-                        "rule_type",
-                        "in",
-                        ["invoice_matching", "writeoff_suggestion"],
-                    ),
+                    ("can_be_proposed", "=", True),
+                    ("trigger", "=", "auto_reconcile"),
                     ("company_id", "in", journal.company_id.ids),
-                    ("auto_reconcile", "=", True),
                     "|",
                     ("match_journal_ids", "=", False),
                     ("match_journal_ids", "in", journal.id),
@@ -1245,7 +1236,7 @@ class AccountBankStatementLine(models.Model):
         elif self.currency_id == currency and not self.foreign_currency_id:
             liquidity_lines, _suspense_lines, _other_lines = self._seek_for_lines()
             real_rate = (
-                first(liquidity_lines).balance / first(liquidity_lines).amount_currency
+                liquidity_lines[:1].balance / liquidity_lines[:1].amount_currency
             )
             to_amount = self.company_id.currency_id.round(currency_amount * real_rate)
         else:

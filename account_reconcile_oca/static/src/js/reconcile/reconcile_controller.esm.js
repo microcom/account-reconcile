@@ -98,7 +98,7 @@ export class ReconcileController extends KanbanController {
                 form_view_ref: this.props.context.view_ref,
             },
             display: {controlPanel: false},
-            mode: this.props.mode || "edit",
+            readonly: this.props.readonly || false,
             resModel: this.props.resModel,
         };
     }

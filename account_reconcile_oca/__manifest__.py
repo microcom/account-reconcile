@@ -5,12 +5,13 @@
     "name": "Account Reconcile Oca",
     "summary": """
         Reconcile addons for Odoo CE accounting""",
-    "version": "18.0.1.1.8",
+    "version": "19.0.1.1.8",
     "license": "AGPL-3",
     "author": "CreuBlanca,Dixmit,Odoo Community Association (OCA)",
     "maintainers": ["etobella"],
     "website": "https://github.com/OCA/account-reconcile",
     "depends": [
+        "account",
         "account_statement_base",
         "account_reconcile_model_oca",
         "base_sparse_field",

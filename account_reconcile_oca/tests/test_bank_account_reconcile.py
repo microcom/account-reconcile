@@ -22,8 +22,7 @@ class TestAccountReconciliationCommon(TestAccountReconciliationModelCommon):
         # generate_account_reconcile_model() to avoid side effects in tests
         cls.invoice_matching_models = cls.env["account.reconcile.model"].search(
             [
-                ("rule_type", "=", "invoice_matching"),
-                ("auto_reconcile", "=", True),
+                ("trigger", "=", "auto_reconcile"),
                 ("company_id", "=", cls.company.id),
             ]
         )
@@ -49,9 +48,7 @@ class TestAccountReconciliationCommon(TestAccountReconciliationModelCommon):
         cls.rule = cls.env["account.reconcile.model"].create(
             {
                 "name": "write-off model",
-                "rule_type": "writeoff_button",
-                "match_partner": True,
-                "match_partner_ids": [],
+                "trigger": "manual",
                 "line_ids": [
                     Command.create({"account_id": cls.current_assets_account.id})
                 ],
@@ -612,10 +609,9 @@ class TestReconciliationWidget(TestAccountReconciliationCommon):
         self.env["account.reconcile.model"].create(
             {
                 "name": "write-off model suggestion",
-                "rule_type": "writeoff_suggestion",
+                "trigger": "auto_reconcile",
                 "match_label": "contains",
                 "match_label_param": "DEMO WRITEOFF",
-                "auto_reconcile": True,
                 "line_ids": [
                     Command.create({"account_id": self.current_assets_account.id})
                 ],
@@ -1153,7 +1149,6 @@ class TestReconciliationWidget(TestAccountReconciliationCommon):
             }
         )
         self.invoice_matching_models.active = True
-        self.invoice_matching_models.match_text_location_label = False
         bank_stmt_line = self.acc_bank_stmt_line_model.create(
             {
                 "name": "testLine",
