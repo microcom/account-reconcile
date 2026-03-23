@@ -61,16 +61,20 @@ class AccountReconcileModel(models.Model):
 
         # Filter on amount
         if (
-            self.match_amount == "lower"
-            and abs(st_line.amount) >= self.match_amount_max
-        ) or (
-            self.match_amount == "greater"
-            and abs(st_line.amount) <= self.match_amount_min
-        ) or (
-            self.match_amount == "between"
-            and (
-                abs(st_line.amount) > self.match_amount_max
-                or abs(st_line.amount) < self.match_amount_min
+            (
+                self.match_amount == "lower"
+                and abs(st_line.amount) >= self.match_amount_max
+            )
+            or (
+                self.match_amount == "greater"
+                and abs(st_line.amount) <= self.match_amount_min
+            )
+            or (
+                self.match_amount == "between"
+                and (
+                    abs(st_line.amount) > self.match_amount_max
+                    or abs(st_line.amount) < self.match_amount_min
+                )
             )
         ):
             return False
@@ -84,14 +88,12 @@ class AccountReconcileModel(models.Model):
             rule_term = (self.match_label_param or "").lower()
             record_term = (st_line.payment_ref or "").lower()
             if (
-                self.match_label == "contains"
-                and rule_term not in record_term
-            ) or (
-                self.match_label == "not_contains"
-                and rule_term in record_term
-            ) or (
-                self.match_label == "match_regex"
-                and not re.match(rule_term, record_term)
+                (self.match_label == "contains" and rule_term not in record_term)
+                or (self.match_label == "not_contains" and rule_term in record_term)
+                or (
+                    self.match_label == "match_regex"
+                    and not re.match(rule_term, record_term)
+                )
             ):
                 return False
 
@@ -106,9 +108,7 @@ class AccountReconcileModel(models.Model):
         self.ensure_one()
         return self.env["res.partner"]
 
-    def _get_write_off_move_lines_dict(
-        self, residual_balance, partner_id, label=None
-    ):
+    def _get_write_off_move_lines_dict(self, residual_balance, partner_id, label=None):
         """Get move.lines dict for the reconciliation model write-off lines.
 
         :param residual_balance: The residual balance of the account.
@@ -124,9 +124,7 @@ class AccountReconcileModel(models.Model):
         for line in self.line_ids:
             balance = 0
             if line.amount_type == "percentage":
-                balance = currency.round(
-                    residual_balance * (line.amount / 100.0)
-                )
+                balance = currency.round(residual_balance * (line.amount / 100.0))
             elif line.amount_type == "fixed":
                 balance = currency.round(
                     line.amount * (1 if residual_balance > 0.0 else -1)
@@ -161,16 +159,12 @@ class AccountReconcileModel(models.Model):
 
             if line.tax_ids:
                 taxes = line.tax_ids
-                detected_fp = self.env[
-                    "account.fiscal.position"
-                ]._get_fiscal_position(
+                detected_fp = self.env["account.fiscal.position"]._get_fiscal_position(
                     self.env["res.partner"].browse(partner_id)
                 )
                 if detected_fp:
                     taxes = detected_fp.map_tax(taxes)
-                writeoff_line["tax_ids"] += [
-                    (6, 0, taxes.ids)
-                ]
+                writeoff_line["tax_ids"] += [(6, 0, taxes.ids)]
 
         return lines_vals_list
 
@@ -179,8 +173,6 @@ class AccountReconcileModel(models.Model):
         """Convert a string to float."""
         seps = [" ", ",", "."]
         for sep in seps:
-            amount_string = (
-                amount_string[:-3].replace(sep, "") + amount_string[-3:]
-            )
+            amount_string = amount_string[:-3].replace(sep, "") + amount_string[-3:]
         amount_string = amount_string.replace(",", ".")
         return float(amount_string)

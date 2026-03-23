@@ -17,13 +17,9 @@ class AccountBankStatementLine(models.Model):
             return self.partner_id
 
         if self.account_number:
-            account_number_nums = sanitize_account_number(
-                self.account_number
-            )
+            account_number_nums = sanitize_account_number(self.account_number)
             if account_number_nums:
-                domain = [
-                    ("sanitized_acc_number", "ilike", account_number_nums)
-                ]
+                domain = [("sanitized_acc_number", "ilike", account_number_nums)]
                 for extra_domain in (
                     [("company_id", "=", self.company_id.id)],
                     [],
@@ -43,9 +39,7 @@ class AccountBankStatementLine(models.Model):
                 [("company_id", "=", self.company_id.id)],
                 [],
             ):
-                partner = self.env["res.partner"].search(
-                    extra_domain + domain, limit=1
-                )
+                partner = self.env["res.partner"].search(extra_domain + domain, limit=1)
                 if partner:
                     return partner
 
@@ -64,7 +58,7 @@ class AccountBankStatementLine(models.Model):
                             CONCAT('(?=.*\m', chunk[1], '\M)'), ''
                         )
                         FROM regexp_matches(
-                            {unaccent('partner.name')}, '\w{{3,}}', 'g'
+                            {unaccent("partner.name")}, '\w{{3,}}', 'g'
                         ) AS chunk
                     ))
                     """,
@@ -74,9 +68,7 @@ class AccountBankStatementLine(models.Model):
 
         if sub_queries:
             self.env["res.partner"].flush_model(["company_id", "name"])
-            self.env["account.move.line"].flush_model(
-                ["partner_id", "company_id"]
-            )
+            self.env["account.move.line"].flush_model(["partner_id", "company_id"])
             query = SQL("""
                 SELECT aml.partner_id
                 FROM account_move_line aml

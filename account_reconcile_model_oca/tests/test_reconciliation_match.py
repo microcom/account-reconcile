@@ -7,10 +7,12 @@ from odoo import Command
 from odoo.tests import Form, tagged
 from odoo.tools import mute_logger
 
-_SKIP_REMOVED = "Skipped: relies on fields removed in Odoo 19 (rule_type, " \
-    "matching_order, match_nature, payment_tolerance, match_text_location_*, etc.)"
-
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+
+_SKIP_REMOVED = (
+    "Skipped: relies on fields removed in Odoo 19 (rule_type, "
+    "matching_order, match_nature, payment_tolerance, match_text_location_*, etc.)"
+)
 
 
 @unittest.skip(_SKIP_REMOVED)
